@@ -1,0 +1,97 @@
+﻿@model TodoList
+
+@{
+    ViewData["Title"] = "ToDo List";
+    int count = 1;
+    string message = "";
+
+    if (TempData["message"] != null)
+        message = TempData["message"].ToString();
+}
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', ()=> {
+        let message = "@message";
+        if(message && message !== ""){
+            alert(message);
+        }
+    });
+</script>
+
+<div class="text-center">
+    <h1 class="display-4">ToDo List </h1>
+
+
+    <form asp-action="Add" method="post" onsubmit="return checkPriorityInUse();">
+
+        <div class="gridWrapper_2Column">
+            <div>  <span>Task: </span>  </div>
+            <div class="inputFields">
+                <input type="text" name="task" id="task" placeholder="New task" 
+                    class="addInput" required />
+            </div>
+
+            <div>  <span>Priority: </span>  </div>
+            <div class="inputFields">
+                <input type="number" name="priority" id="priority" min="1" max="100"
+                       placeholder="1" class="addInput" required />
+            </div>
+
+            <div></div>
+            <div class="inputFields">
+                <button type="submit">Add</button>
+            </div>
+        </div>
+
+    </form>
+
+    @if(Model.list.Count > 0)
+    {
+
+        <div class="reportContainer">
+
+            <span>Report the missing priorities: </span>
+            <form asp-action="GetMissingPriorities" method="post">
+                <button type="submit">Report</button>
+            </form>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Priority</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.list)
+                {
+                    string pID = "prior" + count++; 
+                    
+
+                    <tr>
+                        <td> @item.Task</td>
+                        <td> <span id="@pID">@item.Priority </span> </td>
+                        <td>
+
+                            <form asp-action="Remove" method="post" onsubmit="return confirm('Are you sure you want to delete this task?')" >
+                                <input type="hidden" name="id" value="@item.ID" />
+                                <button type="submit">Delete</button>
+                            </form>
+
+                        </td>
+                    </tr>
+
+                }
+            </tbody>
+
+        </table>
+
+    }
+
+    <input type="hidden" id="maxIndex" name="maxIndex" value="@count">
+    <input type="hidden" id="message" name="message" value="@message">
+</div>
